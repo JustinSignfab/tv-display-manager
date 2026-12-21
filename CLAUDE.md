@@ -23,6 +23,9 @@ features and setup. It runs on a Windows PC (Node.js) and the TVs open `http://P
 - `.bat`, `.vbs`, `.ps1` and `version.txt` must keep CRLF line endings (enforced by `.gitattributes`).
 - Never commit `data/` (real TV setup, uploads) or `node_modules/`.
 - Keep the admin-console wording plain; the users are production staff, not developers.
+- Admin password (`server/auth.js`): all `/api` routes and the admin WebSocket need a signed-in admin once a
+  password is set; localhost is always allowed. Never send `settings.adminAuth` to a browser (see `publicSettings`).
+  The TV player must not depend on `/api`.
 
 ## Running and testing
 - `npm install`, then `npm start` (or set `PORT=8090`). Admin: http://localhost:8090/admin/
@@ -31,4 +34,5 @@ features and setup. It runs on a Windows PC (Node.js) and the TVs open `http://P
 ## Not built yet
 - Connector to the real job data: Control exports `Control_Orders_Latest.csv` to Candy's SharePoint hourly
   (the Production Dashboard uses it). Later system: EVO (go-live Feb 1, 2027).
-- Microsoft 365 sign-in and roles for the admin console, shift schedules, built-vs-goal KPIs.
+- Microsoft 365 sign-in and roles for the admin console (a single shared admin password exists now),
+  shift schedules, built-vs-goal KPIs.

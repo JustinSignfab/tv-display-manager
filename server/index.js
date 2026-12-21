@@ -5,6 +5,7 @@ const express = require('express');
 const { WebSocketServer } = require('ws');
 const store = require('./store');
 const data = require('./data');
+const auth = require('./auth');
 
 const PORT = Number(process.env.PORT || 8080);
 const REFRESH_SECONDS = Number(process.env.TVDM_REFRESH_SECONDS || 60);
@@ -15,6 +16,10 @@ const db = () => store.get();
 
 const app = express();
 app.use(express.json({ limit: '20mb' })); // floor plans arrive as data URLs
+// Admin password: every /api route needs a signed-in admin once a password is set
+// (see server/auth.js). The TVs don't use /api, so they are not affected.
+app.use('/api', auth.requireAdmin);
+auth.routes(app);
 // "no-cache" makes browsers (TV browsers especially) check for newer page files every
 // time they load, so a TV always picks up an update when it reloads.
 app.use(express.static(path.join(__dirname, '..', 'public'), { setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
@@ -150,7 +155,7 @@ function onPlayerMessage(ws, msg) {
     }
     const wasOnline = tvView(tv).online;
     tv.lastSeen = Date.now();
-    if (msg.info) tv.device = { ...msg.info, ip: ws.ip };
+    if (msg.info) tv.device = { ...msg.info, ip: ws.ip, version: typeof msg.version === 'string' ? msg.version.slice(0, 20) : null };
     store.save();
     const snap = data.snapshot();
     if (msg.type === 'hello') {
@@ -178,7 +183,8 @@ app.get('/api/state', (_req, res) => {
     announcement: d.announcement,
     fliers: d.fliers || [],
     celebrations: d.celebrations,
-    settings: d.settings,
+    settings: publicSettings(d.settings),
+    passwordSet: auth.passwordSet(),
     data: { source: snap.source, lastRefresh: snap.lastRefresh, lastError: snap.lastError, jobCount: snap.jobs.length },
     waitingToPair: pairingCodes.size,
   });
@@ -495,8 +501,14 @@ app.put('/api/settings', (req, res) => {
   }
   store.save();
   notifyAdmins();
-  res.json(s);
+  res.json(publicSettings(s));
 });
+
+// Settings without the password hash and signing secret.
+function publicSettings(s) {
+  const { adminAuth, ...rest } = s;
+  return rest;
+}
 
 // Stops the server. Only accepted from this PC (the Start menu "Stop" shortcut), never from TVs.
 const LOCAL_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
@@ -525,6 +537,8 @@ wss.on('connection', (ws, req) => {
   ws.on('pong', () => { ws.isAlive = true; });
   const role = new URL(req.url, 'http://x').searchParams.get('role');
   if (role === 'admin') {
+    // The admin live connection only says "something changed", but still needs a signed-in admin.
+    if (!auth.allowed(req)) { ws.close(4401, 'Sign in required'); return; }
     admins.add(ws);
     ws.on('close', () => admins.delete(ws));
     return;

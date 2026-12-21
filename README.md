@@ -72,6 +72,7 @@ Settings (environment variables):
 | **Announcements** | Banner (info/warning) or full-screen emergency message, for all facilities or one |
 | **Event fliers** | Upload a flier image (potluck, safety day…), choose the dates and facilities; it shows full screen in those TVs' slideshows between the dates, then comes off by itself |
 | **Birthdays & Anniversaries** | One box per month: paste that month's list as-is ("Tristan Brown – 1 Year Anniversary – 12/01", "Mary Broeckelman – Birthday – 12/01"). Lines with "Anniversary" go on the Work Anniversaries slide (blue, with the year count), the rest on the Birthdays slide (gold). TVs show only the current month's box, so each list runs for exactly its month. A "Happy Birthday" / "Happy Work Anniversary" banner appears on the day. Add a facility code (– P2) to a line to show it only on that facility's TVs. Lines it can't read are listed under the box |
+| **Admin password** | Settings → Admin password. Once set, other computers must sign in to use the admin console (they stay signed in for 30 days; 5 wrong tries lock that computer out for 10 minutes). The TVs never need it. The PC running the server never asks, so if the password is forgotten, open the admin console there and set a new one. Changing the password signs everyone else out |
 | **Settings** | Company logo and name, shown in the console and in TV screen headers (optional white background for dark logos) |
 | **Data** | Data source status, manual refresh, job preview |
 

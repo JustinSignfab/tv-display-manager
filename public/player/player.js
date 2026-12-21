@@ -55,21 +55,9 @@
     };
   }
 
-  // The TV's slideshow: every assigned screen with its time. Older saved
-  // configs only have a single screen.
+  // The TV's slideshow: its screens, plus fliers, birthdays and anniversaries when they apply.
   function playlist() {
-    const base = config.screens && config.screens.length ? config.screens
-      : config.screen ? [{ screen: config.screen, seconds: 30 }] : [];
-    // Event fliers join the rotation only between their start and end dates.
-    const fliers = (config.fliers || []).filter((f) => TVWidgets.flierActive(f)).map(TVWidgets.flierItem);
-    // The birthday and work anniversary slides join only when this month's box has
-    // someone for this TV's facility. Each has its own on/off switch.
-    const bs = config.birthdaySettings || {};
-    const code = config.facility && config.facility.code;
-    const has = (kind) => code && TVWidgets.celebrationsFor(config.celebrations, code, null, kind).length > 0;
-    const bdays = bs.autoShow !== false && has('birthday') ? [TVWidgets.birthdayItem(bs, 'birthday')] : [];
-    const annivs = bs.showAnniversaries !== false && has('anniversary') ? [TVWidgets.birthdayItem(bs, 'anniversary')] : [];
-    return base.concat(fliers, bdays, annivs);
+    return TVWidgets.slideshowFor(config);
   }
 
   // Load flier images ahead of time so they are cached if the network drops.

@@ -157,3 +157,17 @@ body:has(.version-warning) main { height: calc(100% - 52px - 38px); }
 .bd-sum { font-size: 12.5px; }
 .bd-warn { color: #b45309; margin-top: 3px; }
 @media (max-width: 1100px) { .bd-layout { flex-direction: column; } .bd-side { position: static; flex-basis: auto; width: 100%; box-sizing: border-box; } }
+/* Admin password */
+.signin { display: flex; justify-content: center; padding: 10vh 20px; }
+.signin-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 28px 30px; width: 360px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+.signin-box h2 { margin: 0; }
+.signin-box p { margin: 0; }
+.signin-input { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 16px; }
+.signin-error { color: var(--bad); min-height: 1.2em; font-size: 14px; }
+.signout { margin-left: 14px; background: transparent; border: 1px solid #3a4756; color: #cfd9e3; border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.signout:hover { background: #26313d; }
+.pw-section { margin-top: 28px; padding-top: 8px; border-top: 1px solid var(--line); max-width: 520px; }
+.pw-status { padding: 10px 12px; border-radius: 8px; }
+.pw-status.ok { background: #e8f7ee; color: #146c3a; }
+.pw-status.warn { background: #fff4e0; color: #8a5300; }
+.pw-form .field input { width: 100%; box-sizing: border-box; }

@@ -567,6 +567,26 @@
       .sort(function (a, b) { return (a.day || 99) - (b.day || 99) || a.name.localeCompare(b.name); });
   }
 
+  /**
+   * Everything a TV rotates through, in order: its own screens, then active event fliers,
+   * then the Birthdays and Work Anniversaries slides when this month has someone for the
+   * TV's facility. Used by the TV and by the admin console's preview, so both always match.
+   * `config` has screens [{ screen, seconds }] (or a single `screen`), fliers, birthdaySettings,
+   * celebrations and facility.
+   */
+  function slideshowFor(config, now) {
+    config = config || {};
+    const base = config.screens && config.screens.length ? config.screens
+      : config.screen ? [{ screen: config.screen, seconds: 30 }] : [];
+    const fliers = (config.fliers || []).filter(function (f) { return flierActive(f, now); }).map(flierItem);
+    const bs = config.birthdaySettings || {};
+    const code = config.facility && config.facility.code;
+    const has = function (kind) { return !!code && celebrationsFor(config.celebrations, code, now, kind).length > 0; };
+    const bdays = bs.autoShow !== false && has('birthday') ? [birthdayItem(bs, 'birthday')] : [];
+    const annivs = bs.showAnniversaries !== false && has('anniversary') ? [birthdayItem(bs, 'anniversary')] : [];
+    return base.concat(fliers, bdays, annivs);
+  }
+
   /** The built-in birthday (or work anniversary, with kind 'anniversary') slide for TV slideshows. */
   function birthdayItem(settings, kind) {
     const s = settings || {};
@@ -606,5 +626,5 @@
     };
   }
 
-  window.TVWidgets = { parseCelebrations, celebrationsFor, birthdayItem, flierActive, flierItem, mount, mountPlaylist, WIDGET_TYPES, KPI_DEFS, GRID, GAP, canvasSize, renderWidget, placeWidget };
+  window.TVWidgets = { slideshowFor, parseCelebrations, celebrationsFor, birthdayItem, flierActive, flierItem, mount, mountPlaylist, WIDGET_TYPES, KPI_DEFS, GRID, GAP, canvasSize, renderWidget, placeWidget };
 })();

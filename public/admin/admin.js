@@ -45,8 +45,46 @@
       body: body ? JSON.stringify(body) : undefined,
     });
     const json = await res.json().catch(() => ({}));
+    if (res.status === 401 && json.signIn) { showSignIn(); throw new Error(json.error); }
     if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
     return json;
+  }
+
+  // ---------- admin password ----------
+  // Full-page sign-in, shown when a password is set and this browser isn't signed in.
+  let signInShown = false;
+  function showSignIn(message) {
+    if (signInShown) return;
+    signInShown = true;
+    clearViews();
+    document.getElementById('tabs').style.visibility = 'hidden';
+    document.getElementById('topbar-status').innerHTML = '';
+    const pw = h('input', { type: 'password', class: 'signin-input', placeholder: 'Admin password', autocomplete: 'current-password' });
+    const err = h('div', { class: 'signin-error' }, message || '');
+    const submit = async (e) => {
+      e.preventDefault();
+      err.textContent = '';
+      const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw.value }) });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok) { location.reload(); return; }
+      err.textContent = json.error || 'Could not sign in.';
+      pw.select();
+    };
+    main.innerHTML = '';
+    main.appendChild(h('div', { class: 'signin' },
+      h('form', { class: 'signin-box', onsubmit: submit },
+        h('h2', null, 'Sign in'),
+        h('p', { class: 'muted' }, 'Enter the admin password to manage the TVs.'),
+        pw,
+        h('button', { class: 'btn primary', type: 'submit' }, 'Sign in'),
+        err,
+        h('p', { class: 'muted small' }, 'Forgot it? Open the admin console on the PC that runs the TV Display Manager. It never asks for the password there, and you can set a new one under Settings.'))));
+    setTimeout(() => pw.focus(), 0);
+  }
+
+  async function signOut() {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    location.reload();
   }
 
   let toastTimer;
@@ -112,7 +150,10 @@
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     const ws = new WebSocket(`${proto}://${location.host}/ws?role=admin`);
     ws.onmessage = (e) => { try { if (JSON.parse(e.data).type === 'changed') scheduleRefresh(); } catch { /* ignore */ } };
-    ws.onclose = () => setTimeout(connectWs, 3000);
+    ws.onclose = (e) => {
+      if (e.code === 4401) { showSignIn('You were signed out. Please sign in again.'); return; }
+      setTimeout(connectWs, 3000);
+    };
   }
 
   function renderBrand() {
@@ -147,6 +188,7 @@
     const el = document.getElementById('topbar-status');
     el.innerHTML = '';
     el.append(h('span', null, h('b', null, online), ' online · ', h('b', null, offline), ' offline · ', h('b', null, tvs.length), ' TVs'));
+    if (S.auth && S.auth.passwordSet && !S.auth.local) el.append(h('button', { class: 'signout', onclick: signOut, title: 'Sign out of the admin console in this browser' }, 'Sign out'));
   }
 
   // ---------- render dispatch ----------
@@ -331,7 +373,9 @@
         ? h('div', { class: 'kv' },
           h('div', null, 'Last seen'), h('div', null, ago(tv.lastSeen)),
           h('div', null, 'Screen'), h('div', null, tv.device?.screen || '—'),
-          h('div', null, 'Address'), h('div', null, (tv.device?.ip || '—').replace('::ffff:', '')))
+          h('div', null, 'Address'), h('div', null, (tv.device?.ip || '—').replace('::ffff:', '')),
+          h('div', null, 'Display version'), h('div', null, tv.device?.version
+            ? (tv.device.version === S.state.version ? tv.device.version : `${tv.device.version} (out of date, reloading)`) : '—'))
         : h('p', { class: 'muted' }, 'No device paired. Open the player page on the TV, then enter the code it shows.'),
       h('div', { class: 'row', style: { marginTop: '12px' } },
         h('button', { class: 'btn primary', onclick: () => pairTv(tv) }, tv.deviceId ? 'Re-pair' : 'Pair device'),
@@ -346,17 +390,24 @@
         } }, 'Delete')));
 
     requestAnimationFrame(() => {
-      const items = playlistOf(tv).map((p) => ({ screen: screenById(p.screenId), seconds: p.seconds }));
+      // Exactly what this TV shows: its screens plus any fliers, birthdays and anniversaries.
+      const items = TVWidgets.slideshowFor({
+        screens: playlistOf(tv).map((p) => ({ screen: screenById(p.screenId), seconds: p.seconds })).filter((p) => p.screen),
+        fliers: (S.state.fliers || []).filter((f) => f.enabled !== false && (f.facilityIds === 'all' || (Array.isArray(f.facilityIds) && f.facilityIds.includes(tv.facilityId)))),
+        birthdaySettings: S.state.settings.birthdays,
+        celebrations: S.state.celebrations,
+        facility: facById(tv.facilityId),
+      });
       // Carry on from where the preview was before a background refresh redrew it.
       const pos = S.previewPos[tv.id];
-      const key = JSON.stringify(playlistOf(tv));
+      const key = JSON.stringify(items.map((it) => [it.screen.id, it.seconds]));
       const resuming = !!(pos && pos.key === key && items[pos.idx]);
       const startIndex = resuming ? pos.idx : 0;
       const firstDelayMs = resuming ? (items[pos.idx].seconds || 30) * 1000 - (Date.now() - pos.at) : undefined;
       let firstShow = true;
       const v = TVWidgets.mountPlaylist(previewHost, items, {
         jobs: S.jobs, tv, facility: facById(tv.facilityId), announcement: S.state.announcement,
-        branding: S.state.settings.branding, previewKey: ':panel',
+        branding: S.state.settings.branding, celebrations: S.state.celebrations, previewKey: ':panel',
       }, {
         startIndex,
         firstDelayMs,
@@ -364,7 +415,7 @@
           // A resumed preview keeps its original start time; every new slide records its own.
           if (!(firstShow && resuming)) S.previewPos[tv.id] = { idx: i, at: Date.now(), key };
           firstShow = false;
-          previewLabel.textContent = n > 1 ? `Slideshow: screen ${i + 1} of ${n} · ${items[i].screen.name}` : '';
+          previewLabel.textContent = n > 1 ? `Slideshow: ${i + 1} of ${n} · ${items[i].screen.name}` : '';
         },
       });
       views.push(v);
@@ -990,12 +1041,50 @@
             'Show the logo on a white background on TVs (use this if the logo has dark colors)'),
           h('div', { class: 'field' }, h('label', null, 'Company name (used when there is no logo, and as the logo description)'),
             h('input', { type: 'text', value: b.companyName || '', onchange: (e) => act(() => api('PUT', '/api/settings', { branding: { companyName: e.target.value } }).then(scheduleRefresh), 'Saved') }))),
-        h('div', { style: { flex: 1, minWidth: '360px' } }, h('h3', { style: { marginTop: 0 } }, 'How it looks on a TV'), previewHost)));
+        h('div', { style: { flex: 1, minWidth: '360px' } }, h('h3', { style: { marginTop: 0 } }, 'How it looks on a TV'), previewHost)),
+      passwordSection());
     main.appendChild(page);
     requestAnimationFrame(() => {
       const fac = facById(S.facilityId) || S.state.facilities[0];
       mountPreview(previewHost, screenById(S.state.screens[0]?.id), { jobs: S.jobs, facility: fac, tv: { station: 'all' }, announcement: null, branding: b, previewKey: ':settings' });
     });
+  }
+
+  // Set, change or remove the admin password.
+  function passwordSection() {
+    const set = !!S.state.passwordSet;
+    const local = !!(S.auth && S.auth.local);
+    const field = (label, autocomplete) => {
+      const input = h('input', { type: 'password', autocomplete });
+      return { input, el: h('div', { class: 'field' }, h('label', null, label), input) };
+    };
+    const cur = field('Current password', 'current-password');
+    const pw1 = field(set ? 'New password' : 'Password (at least 6 characters)', 'new-password');
+    const pw2 = field('Type it again', 'new-password');
+    const needCurrent = set && !local;
+    const save = async () => {
+      if (pw1.input.value.length < 6) return toast('Use at least 6 characters', true);
+      if (pw1.input.value !== pw2.input.value) return toast("The two passwords don't match", true);
+      const r = await act(() => api('PUT', '/api/auth/password', { newPassword: pw1.input.value, currentPassword: cur.input.value }),
+        set ? 'Password changed. Everyone else has to sign in again.' : 'Password set. Other computers now have to sign in.');
+      if (r) { await loadState(); render(); }
+    };
+    const remove = async () => {
+      if (!window.confirm('Remove the admin password? Anyone on the network will be able to change the TVs again.')) return;
+      const r = await act(() => api('PUT', '/api/auth/password', { remove: true, currentPassword: cur.input.value }), 'Password removed');
+      if (r) { await loadState(); render(); }
+    };
+    return h('div', { class: 'pw-section' },
+      h('h3', null, 'Admin password'),
+      set
+        ? h('p', { class: 'pw-status ok' }, '🔒 Password is on. Other computers must sign in to use this console. The TVs never need it.')
+        : h('p', { class: 'pw-status warn' }, '⚠ No password. Anyone on the network who knows this address can change the TVs.'),
+      h('p', { class: 'muted small' }, 'The PC that runs the TV Display Manager never asks for the password, so you can always get back in from there. Signed-in browsers stay signed in for 30 days.'),
+      h('div', { class: 'pw-form' },
+        needCurrent ? cur.el : null, pw1.el, pw2.el,
+        h('div', { class: 'row' },
+          h('button', { class: 'btn primary', onclick: save }, set ? 'Change password' : 'Set password'),
+          set ? h('button', { class: 'btn danger', onclick: remove }, 'Remove password') : null)));
   }
 
   // Keeps transparency: PNG for images, SVG files as they are.
@@ -1168,6 +1257,8 @@
 
   window.addEventListener('beforeunload', (e) => { if (S.dirty || (S.bd && S.bd.dirty)) { e.preventDefault(); e.returnValue = ''; } });
   (async () => {
+    S.auth = await fetch('/api/auth').then((r) => r.json()).catch(() => ({ signedIn: true }));
+    if (!S.auth.signedIn) { showSignIn(); return; }
     await loadState();
     await loadJobs();
     render();
