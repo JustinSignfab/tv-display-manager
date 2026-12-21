@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.png">
+  <title>Production Display</title>
+  <link rel="stylesheet" href="/shared/widgets.css">
+  <link rel="stylesheet" href="player.css">
+</head>
+<body>
+  <!-- Shown until the display script starts. If it stays up, the browser could not run the page. -->
+  <div id="boot" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#0b1118;color:#eef3f8;font:3vh Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;z-index:50;padding:5vh">
+    <div>
+      <div style="font-size:4vh;font-weight:bold">Production Display</div>
+      <div style="margin-top:2vh">Starting&hellip;</div>
+      <div id="boot-error" style="margin-top:3vh;color:#ff7b86;font-size:2.4vh"></div>
+    </div>
+  </div>
+  <script>
+    // Plain, old-style script so it runs on any TV browser: puts errors on screen.
+    window.onerror = function (msg, src, line) {
+      var e = document.getElementById('boot-error');
+      var b = document.getElementById('boot');
+      if (e && b) {
+        b.style.display = 'flex';
+        e.innerHTML = '';
+        e.appendChild(document.createTextNode('This browser could not run the display: ' + msg + (line ? ' (line ' + line + ')' : '') +
+          '. Try Fully Kiosk Browser, or send this message to the admin.'));
+      }
+    };
+  </script>
+  <div id="stage"></div>
+  <div id="pairing" hidden>
+    <div class="pair-box">
+      <div class="pair-kicker">Production Display</div>
+      <div class="pair-label">Pairing code</div>
+      <div id="pair-code" class="pair-code">------</div>
+      <div class="pair-help">In the admin console, open this TV and choose <b>Pair device</b>, then enter this code.</div>
+      <div id="pair-status" class="pair-status">Connecting…</div>
+    </div>
+  </div>
+  <div id="identify" hidden></div>
+  <script src="/shared/version.js"></script>
+  <script src="/shared/widgets.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>

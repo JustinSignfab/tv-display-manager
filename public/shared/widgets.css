@@ -1,0 +1,136 @@
+/* TV screen styles: dark, high contrast, large type readable from across a shop floor. */
+.tv-canvas {
+  position: absolute;
+  transform-origin: 0 0;
+  background: #0b1118;
+  color: #eef3f8;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  overflow: hidden;
+}
+.tv-canvas .w {
+  background: #141d28;
+  border: 1px solid #223042;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 14px 18px;
+}
+.tv-canvas .w-title { font-size: 26px; font-weight: 600; color: #8fb3d9; margin-bottom: 8px; letter-spacing: .02em; }
+.tv-canvas .w-foot { display: flex; justify-content: space-between; font-size: 20px; color: #7d8fa3; margin-top: 6px; }
+
+/* header */
+.tv-canvas .w-header { background: transparent; border: none; justify-content: center; padding: 0 8px; }
+.tv-canvas .w-header.has-logo { flex-direction: row; align-items: center; justify-content: flex-start; gap: 22px; }
+.tv-canvas .h-logo { height: 76%; max-width: 40%; object-fit: contain; }
+.tv-canvas .h-text { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.tv-canvas .w-logo { background: transparent; border: none; align-items: center; justify-content: center; padding: 6px; }
+.tv-canvas .logo-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.tv-canvas .logo-text { font-size: 30px; font-weight: 700; color: #8fb3d9; text-align: center; }
+.tv-canvas .h-logo.plate, .tv-canvas .logo-img.plate { background: #fff; border-radius: 10px; padding: 6px 14px; box-sizing: border-box; }
+.tv-canvas .h-title { font-size: 46px; font-weight: 700; line-height: 1.05; }
+.tv-canvas .h-sub { font-size: 24px; color: #8fb3d9; margin-top: 2px; }
+
+/* clock */
+.tv-canvas .w-clock { background: transparent; border: none; align-items: flex-end; justify-content: center; }
+.tv-canvas .clock-time { font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.tv-canvas .clock-date { font-size: 22px; color: #8fb3d9; }
+
+/* KPI tiles */
+.tv-canvas .w-kpis { background: transparent; border: none; padding: 0; }
+.tv-canvas .kpi-row { display: flex; gap: 14px; height: 100%; }
+.tv-canvas .kpi-row.vertical { flex-direction: column; }
+.tv-canvas .kpi { flex: 1; background: #141d28; border: 1px solid #223042; border-radius: 14px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.tv-canvas .kpi-value { font-size: 72px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.tv-canvas .kpi-label { font-size: 24px; color: #9fb2c6; margin-top: 6px; }
+.tv-canvas .kpi.bad { background: #3a1418; border-color: #7a2630; }
+.tv-canvas .kpi.bad .kpi-value { color: #ff7b86; }
+.tv-canvas .kpi.warn { background: #3a2c10; border-color: #7a5a1c; }
+.tv-canvas .kpi.warn .kpi-value { color: #ffc65c; }
+
+/* job tables */
+.tv-canvas .jt { display: grid; flex: 1; min-height: 0; font-size: 26px; }
+.tv-canvas .jt-h { font-size: 20px; text-transform: uppercase; letter-spacing: .06em; color: #7d8fa3; padding: 4px 10px 8px; border-bottom: 2px solid #223042; }
+.tv-canvas .jt-c { padding: 0 10px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; border-bottom: 1px solid #1b2633; }
+.tv-canvas .jt-c.odd { background: #18222f; }
+.tv-canvas .jt-c.clip { display: block; line-height: 1; align-self: center; }
+.tv-canvas .jt-c.mono { font-variant-numeric: tabular-nums; font-weight: 700; }
+.tv-canvas .jt-c.bad { color: #ff7b86; }
+.tv-canvas .jt-c.warn { color: #ffc65c; }
+.tv-canvas .jt-c.strong { font-weight: 800; }
+.tv-canvas .flags { display: flex; gap: 6px; }
+.tv-canvas .tag { font-size: 17px; font-weight: 800; padding: 3px 8px; border-radius: 6px; letter-spacing: .04em; }
+.tv-canvas .tag-rush { background: #ffb020; color: #1a1200; }
+.tv-canvas .tag-hold { background: #c0392b; color: #fff; }
+.tv-canvas .tag-firm { background: #3a7bd5; color: #fff; }
+.tv-canvas .tag-split { background: #2d3a4a; color: #cfe0f2; }
+
+/* text + ticker */
+.tv-canvas .text-body { font-size: 30px; line-height: 1.35; white-space: pre-wrap; }
+.tv-canvas .text-body.big { font-size: 96px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-align: center; flex: 1; line-height: 1.1; }
+.tv-canvas .w-ticker { justify-content: center; padding: 0; background: #1c2a3a; }
+.tv-canvas .ticker-track { display: inline-flex; white-space: nowrap; animation: tv-ticker linear infinite; font-size: 30px; font-weight: 600; }
+.tv-canvas .ticker-track span { padding-right: 160px; padding-left: 20px; }
+@keyframes tv-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.tv-canvas .w-empty, .tv-canvas .w-unknown, .tv-canvas .w-error { align-items: center; justify-content: center; font-size: 32px; color: #7d8fa3; }
+
+/* announcements */
+.tv-canvas .ann { position: absolute; left: 0; right: 0; top: 0; padding: 18px 30px; font-size: 38px; font-weight: 700; z-index: 10; display: flex; gap: 24px; align-items: center; }
+.tv-canvas .ann-info { background: #1f6feb; color: #fff; }
+.tv-canvas .ann-warning { background: #ffb020; color: #1a1200; }
+.tv-canvas .ann-emergency { top: 0; left: 0; right: 0; bottom: 0; flex-direction: column; justify-content: center; text-align: center; background: #b3121f; color: #fff; animation: tv-pulse 2s ease-in-out infinite; }
+.tv-canvas .ann-emergency .ann-kicker { font-size: 60px; letter-spacing: .2em; opacity: .85; }
+.tv-canvas .ann-emergency .ann-msg { font-size: 110px; line-height: 1.1; padding: 0 80px; }
+@keyframes tv-pulse { 50% { background: #8a0d17; } }
+
+.tv-canvas .stale { position: absolute; right: 18px; bottom: 18px; z-index: 11; background: #3a2c10; color: #ffc65c; border: 1px solid #7a5a1c; border-radius: 10px; padding: 8px 14px; font-size: 22px; }
+
+/* image widget and full-screen fliers */
+.tv-canvas .w-image { padding: 12px; }
+.tv-canvas .w-image .img-fill { flex: 1; min-height: 0; width: 100%; height: 100%; display: block; }
+.tv-canvas .w-image.bleed { padding: 0; border: none; border-radius: 0; }
+.tv-canvas .img-empty { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #7d8fa3; }
+
+/* birthdays */
+.tv-canvas .w-birthdays.bday { position: relative; background: radial-gradient(ellipse at top, #2a1b4a 0%, #141d28 70%); border-color: #3b2a63; padding: 26px 34px; }
+.tv-canvas .bday .confetti { position: absolute; width: 16px; height: 34px; border-radius: 4px; opacity: .35; pointer-events: none; }
+.tv-canvas .bday .c0 { background: #ff6b8b; } .tv-canvas .bday .c1 { background: #ffd166; } .tv-canvas .bday .c2 { background: #6ee7b7; }
+.tv-canvas .bday .c3 { background: #7cc4ff; } .tv-canvas .bday .c4 { background: #c084fc; } .tv-canvas .bday .c5 { background: #ff9f43; }
+.tv-canvas .bday-title { position: relative; font-size: 64px; font-weight: 800; text-align: center; color: #ffd166; letter-spacing: .02em; margin-bottom: 14px; }
+.tv-canvas .bday-today { position: relative; text-align: center; background: linear-gradient(90deg, #ff6b8b, #ffb347); color: #2b0a16; border-radius: 18px; padding: 14px 24px; margin: 0 auto 22px; max-width: 90%; }
+.tv-canvas .bday-today-kicker { font-size: 34px; font-weight: 700; letter-spacing: .25em; text-transform: uppercase; }
+.tv-canvas .bday-today-names { font-size: 78px; font-weight: 900; line-height: 1.05; }
+.tv-canvas .bday-grid { position: relative; display: grid; gap: 18px; align-content: center; flex: 1; min-height: 0; padding: 0 20px; }
+.tv-canvas .bday-grid.roomy { gap: 26px; padding: 0 60px; }
+.tv-canvas .bday-grid.roomy .bday-card { padding: 22px 28px; gap: 28px; }
+.tv-canvas .bday-grid.roomy .bday-date { width: 130px; }
+.tv-canvas .bday-grid.roomy .bday-mon { font-size: 28px; }
+.tv-canvas .bday-grid.roomy .bday-day { font-size: 72px; }
+.tv-canvas .bday-grid.roomy .bday-name { font-size: 54px; }
+.tv-canvas .bday-card { display: flex; align-items: center; gap: 20px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 16px 20px; min-width: 0; }
+.tv-canvas .bday-card.today { background: rgba(255,209,102,.18); border-color: #ffd166; }
+.tv-canvas .bday-card.past { opacity: .5; }
+.tv-canvas .bday-date { flex: none; width: 96px; text-align: center; background: #ffd166; color: #2b1a00; border-radius: 12px; padding: 6px 0; }
+.tv-canvas .bday-card.past .bday-date { background: #9fb2c6; }
+.tv-canvas .bday-mon { font-size: 22px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; }
+.tv-canvas .bday-day { font-size: 50px; font-weight: 900; line-height: 1; }
+.tv-canvas .bday-name { font-size: 40px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tv-canvas .bday-empty { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; font-size: 44px; color: #9fb2c6; }
+.tv-canvas .bday-foot { position: relative; justify-content: center; }
+.tv-canvas .bday-today.many .bday-today-names { font-size: 52px; }
+/* Names wrap to two lines rather than being cut off. */
+.tv-canvas .bday-name { white-space: normal; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tv-canvas .bday-grid.roomy .bday-name { font-size: 50px; }
+
+/* Work anniversaries: same layout as birthdays, blue/teal theme, years under the name. */
+.tv-canvas .w-birthdays.bday.anniv { background: radial-gradient(ellipse at top, #10345a 0%, #141d28 70%); border-color: #1f4f7a; }
+.tv-canvas .bday.anniv .bday-title { color: #7cd4ff; }
+.tv-canvas .bday.anniv .bday-today { background: linear-gradient(90deg, #38bdf8, #34d399); color: #04263a; }
+.tv-canvas .bday.anniv .bday-date { background: #7cd4ff; color: #04263a; }
+.tv-canvas .bday.anniv .bday-card.today { background: rgba(124,212,255,.16); border-color: #7cd4ff; }
+.tv-canvas .bday.anniv .bday-card.past .bday-date { background: #9fb2c6; }
+.tv-canvas .bday-who { min-width: 0; }
+.tv-canvas .bday-years { font-size: 28px; font-weight: 700; color: #7cd4ff; margin-top: 4px; }
+.tv-canvas .bday-grid.roomy .bday-years { font-size: 36px; }

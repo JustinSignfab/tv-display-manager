@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.png">
+  <title>TV Display Manager</title>
+  <link rel="stylesheet" href="/shared/widgets.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="brand"><span class="brand-mark">▣</span> TV Display Manager</div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="map" class="active">Floor Map</button>
+      <button data-tab="tvs">TVs</button>
+      <button data-tab="screens">Screens</button>
+      <button data-tab="announce">Announcements &amp; Fliers</button>
+      <button data-tab="birthdays">Birthdays &amp; Anniversaries</button>
+      <button data-tab="data">Data</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+    <div class="topbar-status" id="topbar-status"></div>
+  </header>
+  <main id="main"></main>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/shared/version.js"></script>
+  <script src="/shared/widgets.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
